@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOEFL 60" />
+  <title>TOEFL 60 Gün — Çalışma Defteri</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231F6F54'/><text x='16' y='21' text-anchor='middle' fill='white' font-family='monospace' font-size='14' font-weight='bold'>60</text></svg>" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Ana menü">
+      <div class="brand">
+        <div class="brand-mark">60</div>
+        <div>
+          <div class="brand-title">TOEFL Defteri</div>
+          <div class="brand-sub">2026 Format • Hedef 5.5</div>
+        </div>
+      </div>
+
+      <div class="countdown-card">
+        <div class="countdown-top">
+          <span class="countdown-label">28 Şubat 2027'ye</span>
+          <span class="countdown-percent" id="sidebar-percent-text">%0</span>
+        </div>
+        <div class="countdown-value" id="sidebar-countdown">-- gün</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="sidebar-progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="countdown-meta">
+          <span id="sidebar-completed-text">0 / 60 ders tamamlandı</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Devam Et</span>
+        </button>
+        <button class="nav-item" data-tab="plan">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>60 Derslik Plan</span>
+        </button>
+        <button class="nav-item" data-tab="hacks">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Strateji & Şablon</span>
+        </button>
+        <button class="nav-item" data-tab="practice">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Pratik Stüdyosu</span>
+        </button>
+        <button class="nav-item" data-tab="vocab">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Kelime & Kalıp</span>
+        </button>
+        <button class="nav-item" data-tab="tracker">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Puan & Senkron</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm full-w" id="theme-toggle-desktop">Gece Modu</button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="mobile-header">
+      <div class="mobile-brand">
+        <span class="brand-mark sm">60</span>
+        <div>
+          <div class="mobile-title">TOEFL Defteri</div>
+          <div class="mobile-sub" id="mobile-countdown">28 Şub 2027'ye -- gün</div>
+        </div>
+      </div>
+      <div class="mobile-header-actions">
+        <button class="btn btn-ghost btn-sm" id="theme-toggle-mobile" aria-label="Tema Değiştir">Gece</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="page-intro">
+          <div class="page-intro-main">
+            <span class="kicker">2026 TOEFL iBT • Kendi Hızında 60 Ders</span>
+            <h1>Her fırsatta kaldığın yerden devam et.</h1>
+            <p class="lead">
+              Takvim seni zorlamaz, dersler kendiliğinden atlamaz. Yoğun günlerde ara verebilir, boş günlerinde birden fazla dersi peş peşe bitirebilirsin.
+            </p>
+          </div>
+          <div class="metrics-strip">
+            <div class="metric-item">
+              <div class="metric-num mono" id="stat-days-left">--</div>
+              <div class="metric-lbl">Sınava Kalan</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-num mono" id="stat-tasks-done">0</div>
+              <div class="metric-lbl">Biten Görev</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-num mono accent-warm" id="stat-streak">0/60</div>
+              <div class="metric-lbl">Biten Ders</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-num mono" id="stat-vocab-known">0</div>
+              <div class="metric-lbl">Kalıp</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-note">
+          <strong>2026 Sınav Notu:</strong> TOEFL iBT artık ~90 dakika, Reading ve Listening iki aşamalı adaptif, puanlama ise <strong>1.0–6.0 Band</strong> (+ 0–120 karşılığı) üzerinden yapılıyor. Hedefin olan <strong>110 puan = Band 5.5</strong>. Reading ve Listening'in <strong>1. Modülünde</strong> yüksek doğruluk kritik.
+        </div>
+
+        <div class="grid-2">
+          <!-- Today's Focus -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow" id="today-card-sub">30 Aralık 2026</div>
+                <h2 id="today-card-title">Bugünün Görevleri</h2>
+              </div>
+              <div class="day-switcher">
+                <button class="icon-btn" id="prev-day-btn" title="Önceki Ders" aria-label="Önceki Ders">←</button>
+                <button class="btn btn-secondary btn-sm" id="jump-today-btn">Kaldığım Yer</button>
+                <button class="icon-btn" id="next-day-btn" title="Sonraki Ders" aria-label="Sonraki Ders">→</button>
+              </div>
+            </div>
+            <div class="phase-tag-row" id="today-phase-row"></div>
+            <div class="checklist" id="today-checklist"></div>
+            <div class="card-footer-tip" id="today-tip"></div>
+          </div>
+
+          <!-- Right Column: Study Timer + Exam Structure -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Odak Bloğu</div>
+                  <h2>Çalışma Sayacı</h2>
+                </div>
+              </div>
+              <div class="timer-display mono" id="pomo-display">50:00</div>
+              <div class="timer-presets">
+                <button class="chip active" data-pomo="50">50 dk Derin</button>
+                <button class="chip" data-pomo="25">25 dk Hızlı</button>
+                <button class="chip" data-pomo="10">10 dk Mola</button>
+                <button class="chip" data-pomo="7">7 dk Email</button>
+              </div>
+              <div class="timer-actions">
+                <button class="btn btn-primary" id="pomo-start">Başlat</button>
+                <button class="btn btn-secondary" id="pomo-reset">Sıfırla</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Sınav Haritası (~90 dk)</div>
+                  <h2>2026 Bölüm Sırası</h2>
+                </div>
+              </div>
+              <div class="mini-format-list">
+                <div class="mini-format-item">
+                  <span class="badge-num mono">01</span>
+                  <div>
+                    <strong>Reading — ~30 dk (Adaptif)</strong>
+                    <div class="muted sm">Complete the Words, Günlük Metin, Kısa Akademik (~200 kelime)</div>
+                  </div>
+                </div>
+                <div class="mini-format-item">
+                  <span class="badge-num mono">02</span>
+                  <div>
+                    <strong>Listening — ~29 dk (Adaptif)</strong>
+                    <div class="muted sm">En İyi Yanıt, Diyalog, Duyuru, Akademik Konuşma</div>
+                  </div>
+                </div>
+                <div class="mini-format-item">
+                  <span class="badge-num mono">03</span>
+                  <div>
+                    <strong>Writing — ~23 dk</strong>
+                    <div class="muted sm">Build a Sentence (10 soru), Email, Akademik Tartışma</div>
+                  </div>
+                </div>
+                <div class="mini-format-item">
+                  <span class="badge-num mono">04</span>
+                  <div>
+                    <strong>Speaking — ~8 dk</strong>
+                    <div class="muted sm">Listen & Repeat, Take an Interview (4 soru, 45 sn)</div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:14px">
+                <button class="btn btn-primary btn-sm full-w" id="quick-open-listening">Sesli Listening Testine Geç (38 Soru) →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 60-DAY PLAN -->
+      <section class="tab-panel" id="tab-plan">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Kendi Hızında İlerle • Sabit 60 Modül</span>
+            <h1>60 Derslik Çalışma Planı</h1>
+            <p class="muted">Dersler tarihe bağlı değildir; ne zaman vaktin olursa kaldığın yerden veya tek günde birkaç ders birden tamamlayabilirsin.</p>
+          </div>
+          <div class="filter-bar" id="phase-filters">
+            <button class="chip active" data-phase="all">Tümü (60)</button>
+            <button class="chip" data-phase="1">Faz 1: Temel (1–15)</button>
+            <button class="chip" data-phase="2">Faz 2: Format (16–30)</button>
+            <button class="chip" data-phase="3">Faz 3: Hız & C1 (31–48)</button>
+            <button class="chip" data-phase="4">Faz 4: Deneme (49–60)</button>
+          </div>
+        </div>
+
+        <div class="phase-overview-grid" id="phase-overview"></div>
+        <div class="days-grid" id="days-grid"></div>
+      </section>
+
+      <!-- TAB 3: HACKS & TEMPLATES -->
+      <section class="tab-panel" id="tab-hacks">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Yüksek Verimli Taktikler</span>
+            <h1>Strateji, Kısayollar & Şablonlar</h1>
+            <p class="muted">2026 formatında en hızlı puan getiren sınav kuralları ve doğrudan kopyalanabilir yanıt iskeletleri.</p>
+          </div>
+          <div class="filter-bar" id="hack-filters">
+            <button class="chip active" data-hack="all">Tümü</button>
+            <button class="chip" data-hack="general">Adaptif Kural</button>
+            <button class="chip" data-hack="reading">Reading</button>
+            <button class="chip" data-hack="listening">Listening</button>
+            <button class="chip" data-hack="writing">Writing</button>
+            <button class="chip" data-hack="speaking">Speaking</button>
+          </div>
+        </div>
+
+        <div id="hacks-container" class="stack-lg"></div>
+      </section>
+
+      <!-- TAB 4: PRACTICE STUDIO -->
+      <section class="tab-panel" id="tab-practice">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Aktif Antrenman</span>
+            <h1>Pratik Stüdyosu</h1>
+            <p class="muted">Beş temel 2026 soru tipini dikkat dağılmadan, gerçek süreyle çalış.</p>
+          </div>
+          <div class="filter-bar" id="drill-tabs">
+            <button class="chip active" data-drill="listening">1. Listening Testi (Sesli • 38)</button>
+            <button class="chip" data-drill="complete-words">2. Complete the Words</button>
+            <button class="chip" data-drill="build-sentence">3. Build a Sentence</button>
+            <button class="chip" data-drill="listen-repeat">4. Listen & Repeat</button>
+            <button class="chip" data-drill="interview">5. Interview (45 sn)</button>
+            <button class="chip" data-drill="writing-lab">6. Writing Lab</button>
+          </div>
+        </div>
+
+        <!-- Drill 0: Real Audio Listening Tests -->
+        <div class="drill-panel active" id="drill-listening">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Listening • 2026 Gerçek 4 Görev Tipi</div>
+                <h2>Sesli Listening Testleri</h2>
+                <p class="muted">Metni görmeden dinle, not al ve soruları yanıtla. Bitince transkripti açıp cümlelere tıklayarak sesli gölgeleme (shadowing) yap.</p>
+              </div>
+              <div class="drill-nav">
+                <button class="btn btn-secondary btn-sm" id="lt-prev">← Önceki</button>
+                <span class="pill mono" id="lt-counter">1 / 8</span>
+                <button class="btn btn-secondary btn-sm" id="lt-next">Sonraki →</button>
+              </div>
+            </div>
+
+            <div class="lt-score-row">
+              <div id="lt-score-summary" class="lt-score-pills"></div>
+              <button class="btn btn-ghost btn-sm" id="lt-reset-score">Skoru Sıfırla</button>
+            </div>
+
+            <div class="filter-bar lt-subtabs" id="lt-subtabs">
+              <button class="chip active" data-lsub="responses">En İyi Yanıt (8)</button>
+              <button class="chip" data-lsub="conversations">Diyaloglar (3 × 3)</button>
+              <button class="chip" data-lsub="announcements">Duyurular (3 × 3)</button>
+              <button class="chip" data-lsub="talks">Akademik Konuşma (3 × 4)</button>
+            </div>
+
+            <div class="lt-item-meta" id="lt-item-meta"></div>
+
+            <!-- Audio Player -->
+            <div class="lt-player">
+              <div class="lt-player-top">
+                <div class="lt-player-btns">
+                  <button class="btn btn-primary" id="lt-play-btn">Sesi Başlat</button>
+                  <button class="btn btn-secondary" id="lt-stop-btn" disabled>Durdur</button>
+                  <button class="btn btn-ghost btn-sm" id="lt-toggle-transcript">Transkripti Göster / Gizle</button>
+                </div>
+                <div class="lt-player-settings">
+                  <label class="control-inline">
+                    Hız:
+                    <select id="lt-rate">
+                      <option value="0.8">0.8x (Kulak Açma)</option>
+                      <option value="0.95" selected>0.95x (Sınav Doğal)</option>
+                      <option value="1.12">1.12x (Zorlu Hız)</option>
+                    </select>
+                  </label>
+                  <label class="control-inline">
+                    Aksan:
+                    <select id="lt-accent">
+                      <option value="en-US">ABD (en-US)</option>
+                      <option value="en-GB">İngiltere (en-GB)</option>
+                      <option value="en-AU">Avustralya (en-AU)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="lt-progress-bar">
+                <div class="lt-progress-fill" id="lt-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="lt-audio-status mono" id="lt-audio-status">Hazır — Dinlemek için 'Sesi Başlat'a bas</div>
+            </div>
+
+            <!-- Note-taking Scratchpad for Conversations / Announcements / Talks -->
+            <div class="lt-scratchpad-wrap hidden" id="lt-scratchpad-wrap">
+              <div class="lt-pad-head">
+                <span class="eyebrow" style="margin:0">Dinlerken Hızlı Not Alma</span>
+                <div class="lt-sym-bar">
+                  <button class="icon-btn mono" data-sym="↑" title="Artış">↑</button>
+                  <button class="icon-btn mono" data-sym="↓" title="Azalış">↓</button>
+                  <button class="icon-btn mono" data-sym="→" title="Sonuç">→</button>
+                  <button class="icon-btn mono" data-sym="≠" title="Zıtlık">≠</button>
+                  <button class="icon-btn mono" data-sym="!" title="Önemli">!</button>
+                  <button class="btn btn-ghost btn-sm" id="lt-clear-notes">Temizle</button>
+                </div>
+              </div>
+              <textarea id="lt-scratchpad" class="writing-textarea" rows="3" placeholder="Tam cümle yazma; sadece anahtar kelimeler ve semboller (örn: heat ↑ → passive cool, ex: windcatcher)..."></textarea>
+            </div>
+
+            <!-- Hidden Interactive Transcript (click any line to shadow) -->
+            <div class="lt-transcript-box hidden" id="lt-transcript-box"></div>
+
+            <!-- Multiple Choice Questions -->
+            <div class="lt-questions-wrap" id="lt-questions-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Drill 1: Complete the Words -->
+        <div class="drill-panel" id="drill-complete-words">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Reading • C-Test</div>
+                <h2>Complete the Words</h2>
+                <p class="muted">İlk cümle bağlamı verir. Eksik kelime sonlarını ek (-ed, -ing, -tion, -s) ve anlam uyumuna göre tamamla.</p>
+              </div>
+              <div class="drill-nav">
+                <button class="btn btn-secondary btn-sm" id="cw-prev">← Önceki</button>
+                <span class="pill mono" id="cw-counter">1 / 5</span>
+                <button class="btn btn-secondary btn-sm" id="cw-next">Sonraki →</button>
+              </div>
+            </div>
+            <div class="cw-topic" id="cw-topic"></div>
+            <div class="cw-passage reading-serif" id="cw-passage"></div>
+            <div class="drill-actions">
+              <button class="btn btn-primary" id="cw-check">Cevapları Kontrol Et</button>
+              <button class="btn btn-secondary" id="cw-hint">1 Harf İpucu</button>
+              <button class="btn btn-ghost" id="cw-reveal">Doğruları Göster</button>
+              <button class="btn btn-ghost" id="cw-reset">Temizle</button>
+            </div>
+            <div class="feedback-banner" id="cw-feedback"></div>
+          </div>
+        </div>
+
+        <!-- Drill 2: Build a Sentence -->
+        <div class="drill-panel" id="drill-build-sentence">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Writing • Task 1</div>
+                <h2>Build a Sentence</h2>
+                <p class="muted">Kelime parçalarını doğru sırayla yerleştir. <strong>1 adet çeldirici (fazla) kelime</strong> dışarıda kalmalı.</p>
+              </div>
+              <div class="drill-nav">
+                <span class="pill pill-warm mono" id="bs-timer">41 sn</span>
+                <button class="btn btn-secondary btn-sm" id="bs-prev">←</button>
+                <span class="pill mono" id="bs-counter">1 / 12</span>
+                <button class="btn btn-secondary btn-sm" id="bs-next">→</button>
+              </div>
+            </div>
+
+            <div class="dialogue-box" id="bs-prompt"></div>
+            <div class="sentence-dropzone" id="bs-answer-zone">
+              <span class="placeholder-text">Aşağıdaki kelimelere sırayla tıkla...</span>
+            </div>
+            <div class="word-bank" id="bs-word-bank"></div>
+
+            <div class="drill-actions">
+              <button class="btn btn-primary" id="bs-check">Kontrol Et</button>
+              <button class="btn btn-secondary" id="bs-clear">Baştan Diz</button>
+              <button class="btn btn-ghost" id="bs-reveal">Doğru Cevabı Gör</button>
+              <button class="btn btn-ghost" id="bs-start-timer">41 sn Sayaç</button>
+            </div>
+            <div class="feedback-banner" id="bs-feedback"></div>
+          </div>
+        </div>
+
+        <!-- Drill 3: Listen & Repeat -->
+        <div class="drill-panel" id="drill-listen-repeat">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Speaking • Task 1</div>
+                <h2>Listen & Repeat</h2>
+                <p class="muted">Önce metni görmeden dinle ve yüksek sesle birebir tekrar et. Küçük kelimeleri (a, an, the) ve -s/-ed eklerini atlama.</p>
+              </div>
+              <div class="drill-nav">
+                <button class="btn btn-secondary btn-sm" id="lr-prev">←</button>
+                <span class="pill mono" id="lr-counter">1 / 15</span>
+                <button class="btn btn-secondary btn-sm" id="lr-next">→</button>
+              </div>
+            </div>
+
+            <div class="tts-controls">
+              <label class="control-inline">
+                Hız:
+                <select id="lr-rate">
+                  <option value="0.8">0.8x (Başlangıç)</option>
+                  <option value="0.95" selected>0.95x (Doğal)</option>
+                  <option value="1.1">1.1x (Hızlı)</option>
+                </select>
+              </label>
+              <label class="control-inline">
+                Aksan:
+                <select id="lr-accent">
+                  <option value="en-US">ABD (en-US)</option>
+                  <option value="en-GB">İngiltere (en-GB)</option>
+                  <option value="en-AU">Avustralya (en-AU)</option>
+                </select>
+              </label>
+              <span class="pill" id="lr-level-badge">Kolay</span>
+            </div>
+
+            <div class="lr-stage">
+              <div class="lr-context" id="lr-context"></div>
+              <button class="btn btn-primary btn-lg" id="lr-play">Cümleyi Dinle</button>
+              <div class="lr-text-box hidden-text reading-serif" id="lr-text">Metni görmek için "Metni Göster"e bas</div>
+              <div class="lr-chunks" id="lr-chunks"></div>
+            </div>
+
+            <div class="drill-actions">
+              <button class="btn btn-secondary" id="lr-toggle-text">Metni Göster / Gizle</button>
+              <button class="btn btn-secondary" id="lr-record">Sesimi Kaydet & Dinle</button>
+            </div>
+            <div id="lr-audio-wrap" class="audio-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Drill 4: Speaking Interview -->
+        <div class="drill-panel" id="drill-interview">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Speaking • Task 2</div>
+                <h2>Take an Interview (45 sn)</h2>
+                <p class="muted">Hazırlık süresi yoktur. Soruyu dinledikten hemen sonra PREP akışıyla 45 saniye konuş.</p>
+              </div>
+              <div class="drill-nav">
+                <button class="btn btn-secondary btn-sm" id="iv-prev">←</button>
+                <span class="pill mono" id="iv-counter">1 / 12</span>
+                <button class="btn btn-secondary btn-sm" id="iv-next">→</button>
+              </div>
+            </div>
+
+            <div class="iv-question-card">
+              <div class="pill pill-accent" id="iv-category">Günlük Yaşam</div>
+              <h3 class="reading-serif iv-question-text" id="iv-question"></h3>
+              <p class="muted" id="iv-tr"></p>
+              <div class="iv-timer-row">
+                <div class="iv-timer mono" id="iv-timer">00:45</div>
+                <div class="drill-actions">
+                  <button class="btn btn-primary" id="iv-play-start">Soruyu Dinle & Başlat</button>
+                  <button class="btn btn-secondary" id="iv-record">Ses Kaydet</button>
+                  <button class="btn btn-ghost" id="iv-reset">Sıfırla</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="iv-audio-wrap" class="audio-wrap"></div>
+
+            <div class="prep-box">
+              <strong>45 sn PREP Akışı</strong>
+              <span>1. Fikir — To be honest, I firmly believe that...</span>
+              <span>2. Neden — The main reason is that...</span>
+              <span>3. Örnek — For example, recently I...</span>
+              <span>4. Kapanış — So overall, that's why I feel...</span>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" id="iv-toggle-sample">Örnek C1 Cevabını Göster / Gizle</button>
+            <div class="sample-answer reading-serif hidden" id="iv-sample"></div>
+          </div>
+        </div>
+
+        <!-- Drill 5: Writing Lab -->
+        <div class="drill-panel" id="drill-writing-lab">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Writing • Task 2 & 3</div>
+                <h2>Email & Academic Discussion</h2>
+                <p class="muted">Gerçek sınav süresiyle yaz, kelime sayını izle ve son 60 saniyede dilbilgisi kontrolü yap.</p>
+              </div>
+              <div class="drill-nav">
+                <select id="wl-type" class="select-sm">
+                  <option value="email">Task 2: Write an Email (7 dk • 90–130 kelime)</option>
+                  <option value="discussion">Task 3: Academic Discussion (10 dk • 120–160 kelime)</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" id="wl-next-prompt">Başka Konu</button>
+              </div>
+            </div>
+
+            <div class="prompt-box reading-serif" id="wl-prompt"></div>
+
+            <div class="wl-toolbar">
+              <span class="pill pill-warm mono" id="wl-timer">07:00</span>
+              <span class="pill mono" id="wl-word-count">0 kelime</span>
+              <button class="btn btn-primary btn-sm" id="wl-start-timer">Süreyi Başlat</button>
+              <button class="btn btn-secondary btn-sm" id="wl-insert-template">Şablonu Yerleştir</button>
+              <button class="btn btn-ghost btn-sm" id="wl-clear">Temizle</button>
+            </div>
+
+            <textarea id="wl-editor" class="writing-textarea" rows="10" placeholder="İngilizce yanıtını buraya yaz... (Taslağın otomatik kaydedilir)"></textarea>
+
+            <div class="wl-checklist" id="wl-checklist"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: VOCAB & PHRASES -->
+      <section class="tab-panel" id="tab-vocab">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Yüksek Frekanslı Seçki</span>
+            <h1>Kelime & C1 Kalıp Kartları</h1>
+            <p class="muted">Sesli dinle, örnek cümle içinde gör ve öğrendiklerini işaretle.</p>
+          </div>
+          <div class="filter-bar" id="vocab-filters">
+            <button class="chip active" data-vcat="all">Tümü</button>
+            <button class="chip" data-vcat="connector">C1 Bağlaçlar</button>
+            <button class="chip" data-vcat="speaking">Speaking Kalıpları</button>
+            <button class="chip" data-vcat="academic">Akademik Kelimeler</button>
+            <button class="chip" data-vcat="email">Email İfadeleri</button>
+            <button class="chip" data-vcat="unknown">Sadece Bilmediklerim</button>
+          </div>
+        </div>
+
+        <div class="vocab-grid" id="vocab-grid"></div>
+      </section>
+
+      <!-- TAB 6: TRACKER & SYNC -->
+      <section class="tab-panel" id="tab-tracker">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Ölçüm & Aktarım</span>
+            <h1>Puan Hesaplayıcı & Senkronizasyon</h1>
+            <p class="muted">2026 Band (1.0–6.0) karşılıklarını hesapla, denemelerini kaydet ve cihazlar arası ilerlemeni taşı.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="eyebrow">Deneme Günlüğü</div>
+            <h2>Puan Hesapla & Kaydet</h2>
+            <p class="muted sm">Genel 2026 TOEFL Band puanı 4 bölümün ortalamasıdır ve en yakın 0.5'e yuvarlanır.</p>
+
+            <div class="score-inputs-grid">
+              <label>Reading (1–6)
+                <input type="number" id="sc-r" min="1" max="6" step="0.5" value="3.0" />
+              </label>
+              <label>Listening (1–6)
+                <input type="number" id="sc-l" min="1" max="6" step="0.5" value="2.5" />
+              </label>
+              <label>Writing (1–6)
+                <input type="number" id="sc-w" min="1" max="6" step="0.5" value="3.0" />
+              </label>
+              <label>Speaking (1–6)
+                <input type="number" id="sc-s" min="1" max="6" step="0.5" value="2.5" />
+              </label>
+            </div>
+
+            <div class="score-result-box" id="score-live-preview">
+              <div>
+                <div class="muted sm">2026 Band</div>
+                <div class="big-score mono" id="calc-band">3.0</div>
+              </div>
+              <div>
+                <div class="muted sm">CEFR</div>
+                <div class="big-score mono" id="calc-cefr">B1</div>
+              </div>
+              <div>
+                <div class="muted sm">0–120 Karşılığı</div>
+                <div class="big-score mono" id="calc-legacy">~44–57</div>
+              </div>
+            </div>
+
+            <div class="drill-actions">
+              <input type="text" id="sc-note" class="text-input" placeholder="Not (örn: Hafta 2 ETS Deneme 1)" />
+              <button class="btn btn-primary" id="sc-save-btn">Kaydet</button>
+            </div>
+
+            <div class="mock-log-list" id="mock-log-list"></div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="eyebrow">Cihazlar Arası Aktarım</div>
+              <h2>Telefon, Tablet & PC Senkronu</h2>
+              <p class="muted sm">
+                İlerlemen tarayıcında güvenle saklanır. Başka cihaza geçerken tek tıkla kodu kopyala, diğer cihazda yapıştırıp yükle.
+              </p>
+              <div class="drill-actions">
+                <button class="btn btn-primary btn-sm" id="sync-export-btn">Kodu Oluştur & Kopyala</button>
+                <button class="btn btn-secondary btn-sm" id="sync-import-btn">Kodu Yükle</button>
+              </div>
+              <textarea id="sync-code-box" class="sync-textarea mono" rows="3" placeholder="Senkronizasyon kodunu buraya yapıştır..."></textarea>
+              <div class="feedback-banner" id="sync-feedback"></div>
+            </div>
+
+            <div class="card">
+              <div class="eyebrow">Referans</div>
+              <h2>2026 Puan Dönüşüm Tablosu</h2>
+              <table class="band-table">
+                <thead>
+                  <tr>
+                    <th>2026 Band</th>
+                    <th>CEFR</th>
+                    <th>0–120 Karşılığı</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono"><strong>6.0</strong></td><td>C2</td><td class="mono">114 – 120</td></tr>
+                  <tr class="highlight-row"><td class="mono"><strong>5.5 (Hedef)</strong></td><td>C1+</td><td class="mono">106 – 113</td></tr>
+                  <tr><td class="mono"><strong>5.0</strong></td><td>C1</td><td class="mono">95 – 105</td></tr>
+                  <tr><td class="mono"><strong>4.5</strong></td><td>B2+</td><td class="mono">86 – 94</td></tr>
+                  <tr><td class="mono"><strong>4.0</strong></td><td>B2</td><td class="mono">72 – 85</td></tr>
+                  <tr><td class="mono"><strong>3.5</strong></td><td>B1+</td><td class="mono">58 – 71</td></tr>
+                  <tr><td class="mono"><strong>3.0</strong></td><td>B1</td><td class="mono">44 – 57</td></tr>
+                  <tr><td class="mono"><strong>2.5</strong></td><td>A2+</td><td class="mono">35 – 43</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile / Tablet Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Alt menü">
+      <button class="bottom-nav-item active" data-tab="dashboard">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <small>Devam Et</small>
+      </button>
+      <button class="bottom-nav-item" data-tab="plan">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <small>60 Ders</small>
+      </button>
+      <button class="bottom-nav-item" data-tab="hacks">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <small>Strateji</small>
+      </button>
+      <button class="bottom-nav-item" data-tab="practice">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <small>Pratik</small>
+      </button>
+      <button class="bottom-nav-item" data-tab="vocab">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <small>Kelime</small>
+      </button>
+      <button class="bottom-nav-item" data-tab="tracker">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <small>Puan</small>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js?v=4"></script>
+  <script src="./listening-data.js?v=4"></script>
+  <script src="./listening.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
+</body>
+</html>

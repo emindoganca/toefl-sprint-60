@@ -1,0 +1,10 @@
+{
+  "name": "TOEFL 60 Gün — Çalışma Defteri",
+  "short_name": "TOEFL 60",
+  "description": "60 günlük 2026 TOEFL iBT çalışma planı, stratejiler ve odaklanmış pratik stüdyosu.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#1F6F54",
+  "orientation": "portrait-primary"
+}
