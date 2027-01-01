@@ -18,8 +18,11 @@
     "ignore": [
       "firebase.json",
       ".firebaserc",
+      ".nojekyll",
       "firestore.rules",
       "firestore.indexes.json",
+      ".git/**",
+      "**/.git/**",
       "**/.*",
       "**/node_modules/**"
     ]
