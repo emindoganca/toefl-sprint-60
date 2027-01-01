@@ -1,0 +1,178 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: userProgress
+// Document ID: {uid} (Firebase Auth UID of the owning user)
+// Access Pattern: Single-document get/create/update/delete by owner only
+//                 via setDoc(..., { merge: true }). Collection list is
+//                 explicitly denied to prevent user enumeration.
+// Fields (each field is individually optional to support partial
+//         setDoc(..., { merge: true }) writes; at least one allowed
+//         field must be present and no extraneous fields are permitted):
+//   - theme: string (optional, enum: 'light' | 'dark') - UI theme preference
+//   - completedTasks: map (optional, max 400 keys, e.g. "d1-0": true) - 60-day checklist progress
+//   - knownVocab: map (optional, max 200 keys, e.g. "v1": true) - mastered vocabulary card map
+//   - listeningAnswers: map (optional, max 200 keys, e.g. "lr_q1_q0": true) - listening drill results
+//   - mockLogs: list (optional, max 200 items, array of mock score map objects) - mock exam history
+//   - writingDrafts: map (optional, max 50 keys, e.g. "email-0": "...") - saved writing drafts
+//   - selectedDay: int | null (optional, int in 1..60 or null) - currently selected study day
+//   - updatedAt: int (optional, positive client timestamp in ms, 1..9999999999999) - last sync timestamp
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document keyed by userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field (if present) matches the authenticated caller on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verify uid field (if present) is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             ('uid' in resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Validate that the document contains only the explicitly allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that a value is a map with at most maxEntries keys
+    function isValidMapWithMaxSize(mapVal, maxEntries) {
+      return mapVal is map && mapVal.size() <= maxEntries;
+    }
+
+    // Validate that a value is a list with at most maxItems elements
+    function isValidListWithMaxSize(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidTheme(data) {
+      return !('theme' in data) ||
+             (data.theme is string && data.theme in ['light', 'dark']);
+    }
+
+    function isValidCompletedTasks(data) {
+      return !('completedTasks' in data) ||
+             isValidMapWithMaxSize(data.completedTasks, 400);
+    }
+
+    function isValidKnownVocab(data) {
+      return !('knownVocab' in data) ||
+             isValidMapWithMaxSize(data.knownVocab, 200);
+    }
+
+    function isValidListeningAnswers(data) {
+      return !('listeningAnswers' in data) ||
+             isValidMapWithMaxSize(data.listeningAnswers, 200);
+    }
+
+    function isValidMockLogs(data) {
+      return !('mockLogs' in data) ||
+             (isValidListWithMaxSize(data.mockLogs, 200) &&
+              (data.mockLogs.size() == 0 || data.mockLogs[0] is map));
+    }
+
+    function isValidWritingDrafts(data) {
+      return !('writingDrafts' in data) ||
+             isValidMapWithMaxSize(data.writingDrafts, 50);
+    }
+
+    function isValidSelectedDay(data) {
+      return !('selectedDay' in data) ||
+             data.selectedDay == null ||
+             (data.selectedDay is int &&
+              data.selectedDay >= 1 &&
+              data.selectedDay <= 60);
+    }
+
+    function isValidUpdatedAt(data) {
+      return !('updatedAt' in data) ||
+             (data.updatedAt is int &&
+              data.updatedAt > 0 &&
+              data.updatedAt <= 9999999999999);
+    }
+
+    // Master validator for userProgress/{uid} documents.
+    // Supports partial setDoc(..., { merge: true }) payloads cleanly
+    // because request.resource.data represents the merged post-write document.
+    function isValidUserProgress(data) {
+      return data.keys().size() > 0 &&
+             hasOnlyAllowedFields(data, [
+               'theme',
+               'completedTasks',
+               'knownVocab',
+               'listeningAnswers',
+               'mockLogs',
+               'writingDrafts',
+               'selectedDay',
+               'updatedAt'
+             ]) &&
+             isValidTheme(data) &&
+             isValidCompletedTasks(data) &&
+             isValidKnownVocab(data) &&
+             isValidListeningAnswers(data) &&
+             isValidMockLogs(data) &&
+             isValidWritingDrafts(data) &&
+             isValidSelectedDay(data) &&
+             isValidUpdatedAt(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /userProgress/{uid} {
+      // Only the authenticated owner may read their own progress document.
+      allow get: if isOwner(uid);
+
+      // Disallow collection listing to prevent user enumeration.
+      allow list: if false;
+
+      // Owner may create or update only with strictly validated fields & bounds.
+      allow create: if isOwner(uid) &&
+                       uidUnchanged() &&
+                       isValidUserProgress(request.resource.data);
+
+      allow update: if isOwner(uid) &&
+                       uidNotModified() &&
+                       isValidUserProgress(request.resource.data);
+
+      // Owner may delete their own progress document.
+      allow delete: if isOwner(uid);
+    }
+
+    // ===============================================================
+    // Default Deny — Explicitly block all other collections and paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

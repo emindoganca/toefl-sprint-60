@@ -37,13 +37,49 @@ function loadState() {
   }
 }
 
-function saveState() {
+function saveState(skipCloud = false) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
     console.warn("Storage full or blocked", e);
   }
+  if (!skipCloud && window.__cloudSync && typeof window.__cloudSync.push === "function") {
+    window.__cloudSync.push();
+  }
 }
+
+function applyRemoteState(remote) {
+  if (!remote || typeof remote !== "object") return;
+  state = {
+    ...structuredClone(DEFAULT_STATE),
+    theme: remote.theme === "dark" ? "dark" : "light",
+    completedTasks: remote.completedTasks || {},
+    knownVocab: remote.knownVocab || {},
+    listeningAnswers: remote.listeningAnswers || {},
+    mockLogs: Array.isArray(remote.mockLogs) ? remote.mockLogs : [],
+    writingDrafts: remote.writingDrafts || {},
+    selectedDay: (Number.isInteger(remote.selectedDay) && remote.selectedDay >= 1 && remote.selectedDay <= 60)
+      ? remote.selectedDay
+      : null
+  };
+  saveState(true);
+  applyTheme();
+  activeDay = state.selectedDay || getResumeLessonNum();
+  renderTodayCard();
+  renderPlanGrid(currentPhaseFilter);
+  renderVocab(currentVocabCat);
+  renderMockLogs();
+  if (typeof renderListeningView === "function") renderListeningView();
+  if (typeof renderWritingLab === "function") renderWritingLab();
+  updateStatsUI();
+}
+
+window.__toeflApp = {
+  getState: () => state,
+  applyRemoteState,
+  switchTab,
+  showToast
+};
 
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -974,47 +1010,6 @@ function initTrackerAndSync() {
     document.getElementById("sc-note").value = "";
     renderMockLogs();
     showToast("Deneme puanı kaydedildi.");
-  });
-
-  // Sync Export / Import (UTF-8 safe Base64)
-  document.getElementById("sync-export-btn").addEventListener("click", () => {
-    const payload = JSON.stringify({
-      completedTasks: state.completedTasks,
-      knownVocab: state.knownVocab,
-      mockLogs: state.mockLogs,
-      listeningAnswers: state.listeningAnswers || {}
-    });
-    const code = btoa(unescape(encodeURIComponent(payload)));
-    const box = document.getElementById("sync-code-box");
-    box.value = code;
-    navigator.clipboard?.writeText(code);
-    const fb = document.getElementById("sync-feedback");
-    fb.className = "feedback-banner show ok";
-    fb.textContent = "İlerleme kodun oluşturuldu ve kopyalandı. Diğer cihazda yapıştırıp 'Kodu Yükle'ye bas.";
-  });
-
-  document.getElementById("sync-import-btn").addEventListener("click", () => {
-    const code = document.getElementById("sync-code-box").value.trim();
-    const fb = document.getElementById("sync-feedback");
-    try {
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
-      state.completedTasks = { ...state.completedTasks, ...(decoded.completedTasks || {}) };
-      state.knownVocab = { ...state.knownVocab, ...(decoded.knownVocab || {}) };
-      state.listeningAnswers = { ...(state.listeningAnswers || {}), ...(decoded.listeningAnswers || {}) };
-      if (Array.isArray(decoded.mockLogs)) state.mockLogs = decoded.mockLogs;
-      saveState();
-      renderTodayCard();
-      renderPlanGrid(currentPhaseFilter);
-      renderVocab(currentVocabCat);
-      renderMockLogs();
-      if (typeof renderListeningView === "function") renderListeningView();
-      updateStatsUI();
-      fb.className = "feedback-banner show ok";
-      fb.textContent = "İlerleme diğer cihazdan başarıyla aktarıldı.";
-    } catch {
-      fb.className = "feedback-banner show err";
-      fb.textContent = "Geçersiz kod. Lütfen diğer cihazdan aldığın kodun tamamını yapıştır.";
-    }
   });
 }
 

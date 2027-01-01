@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -69,6 +69,7 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button class="cloud-pill" id="cloud-status-desktop" title="Bulut Senkronizasyonu">Bulut Girişi</button>
         <button class="btn btn-ghost btn-sm full-w" id="theme-toggle-desktop">Gece Modu</button>
       </div>
     </aside>
@@ -83,6 +84,7 @@
         </div>
       </div>
       <div class="mobile-header-actions">
+        <button class="btn btn-primary btn-sm" id="cloud-status-mobile" aria-label="Bulut Girişi">Giriş</button>
         <button class="btn btn-ghost btn-sm" id="theme-toggle-mobile" aria-label="Tema Değiştir">Gece</button>
       </div>
     </header>
@@ -624,17 +626,41 @@
 
           <div class="stack">
             <div class="card">
-              <div class="eyebrow">Cihazlar Arası Aktarım</div>
-              <h2>Telefon, Tablet & PC Senkronu</h2>
+              <div class="eyebrow">Otomatik Bulut Kaydı</div>
+              <h2>Hesap & Cihazlar Arası Senkron</h2>
               <p class="muted sm">
-                İlerlemen tarayıcında güvenle saklanır. Başka cihaza geçerken tek tıkla kodu kopyala, diğer cihazda yapıştırıp yükle.
+                Tek sefer giriş yap — telefon, tablet ve PC'de yaptığın her değişiklik (biten dersler, Listening skorları, kelimeler, denemeler ve taslaklar) anında otomatik kaydedilir.
               </p>
-              <div class="drill-actions">
-                <button class="btn btn-primary btn-sm" id="sync-export-btn">Kodu Oluştur & Kopyala</button>
-                <button class="btn btn-secondary btn-sm" id="sync-import-btn">Kodu Yükle</button>
+
+              <!-- Signed Out State -->
+              <div id="cloud-signed-out" class="cloud-auth-box">
+                <button class="btn btn-primary full-w" id="auth-google-btn">Google ile Giriş Yap (Önerilen)</button>
+                <div class="auth-divider"><span>veya e-posta ile</span></div>
+                <div class="auth-form">
+                  <input type="email" id="auth-email-input" class="text-input" placeholder="E-posta adresin" autocomplete="email" />
+                  <input type="password" id="auth-pass-input" class="text-input" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" />
+                  <div class="auth-btn-row">
+                    <button class="btn btn-secondary" id="auth-email-login-btn">Giriş Yap</button>
+                    <button class="btn btn-ghost" id="auth-email-register-btn">Yeni Hesap Oluştur</button>
+                  </div>
+                </div>
               </div>
-              <textarea id="sync-code-box" class="sync-textarea mono" rows="3" placeholder="Senkronizasyon kodunu buraya yapıştır..."></textarea>
-              <div class="feedback-banner" id="sync-feedback"></div>
+
+              <!-- Signed In State -->
+              <div id="cloud-signed-in" class="cloud-connected-box hidden">
+                <div class="cloud-user-row">
+                  <div>
+                    <span class="pill pill-success">Otomatik Senkron Aktif</span>
+                    <div class="cloud-user-email" id="cloud-user-email"></div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="auth-logout-btn">Çıkış Yap</button>
+                </div>
+                <div class="muted sm" id="cloud-sync-meta" style="margin-top:8px">
+                  Tüm cihazlarında anlık senkronize olur.
+                </div>
+              </div>
+
+              <div class="feedback-banner" id="cloud-auth-feedback"></div>
             </div>
 
             <div class="card">
@@ -696,9 +722,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js?v=4"></script>
-  <script src="./listening-data.js?v=4"></script>
-  <script src="./listening.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./data.js?v=5"></script>
+  <script src="./listening-data.js?v=5"></script>
+  <script src="./listening.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
+  <script type="module" src="./cloud-sync.js?v=5"></script>
 </body>
 </html>

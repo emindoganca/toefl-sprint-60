@@ -1737,3 +1737,100 @@ select:focus, .text-input:focus, input[type="number"]:focus {
   font-size: 13.5px;
   color: var(--text);
 }
+
+/* ---------- Cloud Auth & Auto-Sync UI ---------- */
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cloud-pill {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: 0.14s ease;
+}
+
+.cloud-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cloud-pill.connected {
+  background: var(--success-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.cloud-auth-box {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.auth-divider::before, .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cloud-connected-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--accent-border);
+}
+
+.cloud-user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cloud-user-email {
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 6px;
+  color: var(--text);
+}
