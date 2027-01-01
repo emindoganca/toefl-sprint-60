@@ -9,6 +9,13 @@ const DEFAULT_STATE = {
   mockLogs: [],          // [{ date, r, l, w, s, band, legacy, note }]
   writingDrafts: {},     // { "email-0": "..." }
   listeningAnswers: {},  // { "lr_q1_q0": true }
+  placement: {
+    currentTier: 1,
+    inProgress: {},
+    history: [],
+    weakSkills: {},
+    remediationDone: {}
+  },
   selectedDay: null
 };
 
@@ -58,6 +65,15 @@ function applyRemoteState(remote) {
     listeningAnswers: remote.listeningAnswers || {},
     mockLogs: Array.isArray(remote.mockLogs) ? remote.mockLogs : [],
     writingDrafts: remote.writingDrafts || {},
+    placement: (remote.placement && typeof remote.placement === "object")
+      ? {
+          currentTier: remote.placement.currentTier || 1,
+          inProgress: remote.placement.inProgress || {},
+          history: Array.isArray(remote.placement.history) ? remote.placement.history : [],
+          weakSkills: remote.placement.weakSkills || {},
+          remediationDone: remote.placement.remediationDone || {}
+        }
+      : structuredClone(DEFAULT_STATE.placement),
     selectedDay: (Number.isInteger(remote.selectedDay) && remote.selectedDay >= 1 && remote.selectedDay <= 60)
       ? remote.selectedDay
       : null
@@ -71,6 +87,7 @@ function applyRemoteState(remote) {
   renderMockLogs();
   if (typeof renderListeningView === "function") renderListeningView();
   if (typeof renderWritingLab === "function") renderWritingLab();
+  if (typeof renderPlacementPanel === "function") renderPlacementPanel();
   updateStatsUI();
 }
 
@@ -208,6 +225,39 @@ function renderTodayCard() {
 
   const listEl = document.getElementById("today-checklist");
   listEl.innerHTML = "";
+
+  // Inject adaptive remediation tasks fed by the user's Placement Test mistakes!
+  if (typeof getAdaptiveTasksForLesson === "function") {
+    const adaptiveTasks = getAdaptiveTasksForLesson(dayObj.day);
+    if (adaptiveTasks.length > 0) {
+      const remHeader = document.createElement("div");
+      remHeader.className = "adaptive-feed-label";
+      remHeader.textContent = "Seviye Testi Hatalarına Göre Bu Derse Eklenen Telafi Görevleri";
+      listEl.appendChild(remHeader);
+
+      adaptiveTasks.forEach((rt) => {
+        const row = document.createElement("div");
+        row.className = `task-item adaptive-task ${rt.done ? "done" : ""}`;
+        row.innerHTML = `
+          <input type="checkbox" class="task-check" ${rt.done ? "checked" : ""} />
+          <div style="flex:1">
+            <div class="task-text"><span class="task-tag warm-tag">${rt.tag}</span>${rt.text}</div>
+            <div class="task-time">Tahmini süre: ${rt.mins} • Hedef: ${rt.skillLabel}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm rem-jump-btn">Çalış →</button>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          toggleAdaptiveTask(rt.key, e.target.checked);
+          renderTodayCard();
+        });
+        row.querySelector(".rem-jump-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToDrillTarget(rt.drillTarget);
+        });
+        listEl.appendChild(row);
+      });
+    }
+  }
 
   dayObj.tasks.forEach((task, idx) => {
     const key = `d${dayObj.day}-${idx}`;
@@ -1103,6 +1153,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initInterview();
   initWritingLab();
   if (typeof initListeningModule === "function") initListeningModule();
+  if (typeof initPlacementModule === "function") initPlacementModule();
   renderVocab("all");
   initTrackerAndSync();
   updateStatsUI();

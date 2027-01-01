@@ -41,6 +41,20 @@ let saveDebounceTimer = null;
 let isApplyingRemote = false;
 let lastLocalUpdatedAt = 0;
 
+function sanitizePlacement(pl) {
+  const src = (pl && typeof pl === "object") ? pl : {};
+  const tier = Number.isInteger(src.currentTier) && src.currentTier >= 1 && src.currentTier <= 6
+    ? src.currentTier
+    : 1;
+  return {
+    currentTier: tier,
+    inProgress: (src.inProgress && typeof src.inProgress === "object") ? src.inProgress : {},
+    history: Array.isArray(src.history) ? src.history.slice(0, 30) : [],
+    weakSkills: (src.weakSkills && typeof src.weakSkills === "object") ? src.weakSkills : {},
+    remediationDone: (src.remediationDone && typeof src.remediationDone === "object") ? src.remediationDone : {}
+  };
+}
+
 function sanitizeForFirestore(st) {
   const dayInt = Number.isInteger(st.selectedDay) && st.selectedDay >= 1 && st.selectedDay <= 60
     ? st.selectedDay
@@ -53,6 +67,7 @@ function sanitizeForFirestore(st) {
     listeningAnswers: (st.listeningAnswers && typeof st.listeningAnswers === "object") ? st.listeningAnswers : {},
     mockLogs: Array.isArray(st.mockLogs) ? st.mockLogs.slice(0, 200) : [],
     writingDrafts: (st.writingDrafts && typeof st.writingDrafts === "object") ? st.writingDrafts : {},
+    placement: sanitizePlacement(st.placement),
     selectedDay: dayInt,
     updatedAt: Date.now()
   };
@@ -158,7 +173,21 @@ async function startUserSync(user) {
         Object.keys(localState.completedTasks || {}).length > 0 ||
         Object.keys(localState.knownVocab || {}).length > 0 ||
         Object.keys(localState.listeningAnswers || {}).length > 0 ||
-        (localState.mockLogs || []).length > 0;
+        (localState.mockLogs || []).length > 0 ||
+        (localState.placement?.history || []).length > 0 ||
+        Object.keys(localState.placement?.inProgress || {}).length > 0;
+
+      const remotePl = sanitizePlacement(remote.placement);
+      const localPl = sanitizePlacement(localState.placement);
+      const mergedPlacement = localPl.history.length > remotePl.history.length
+        ? localPl
+        : {
+            currentTier: Math.max(remotePl.currentTier, localPl.currentTier),
+            inProgress: Object.keys(remotePl.inProgress).length ? remotePl.inProgress : localPl.inProgress,
+            history: remotePl.history.length >= localPl.history.length ? remotePl.history : localPl.history,
+            weakSkills: Object.keys(remotePl.weakSkills).length ? remotePl.weakSkills : localPl.weakSkills,
+            remediationDone: mergeMapsPreferTrue(remotePl.remediationDone, localPl.remediationDone)
+          };
 
       const merged = hasLocalWork
         ? {
@@ -170,6 +199,7 @@ async function startUserSync(user) {
               ? remote.mockLogs
               : localState.mockLogs,
             writingDrafts: { ...(remote.writingDrafts || {}), ...(localState.writingDrafts || {}) },
+            placement: mergedPlacement,
             selectedDay: remote.selectedDay || localState.selectedDay || null
           }
         : remote;

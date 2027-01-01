@@ -22,6 +22,12 @@ rules_version = '2';
 //   - writingDrafts: map (optional, max 50 keys, e.g. "email-0": "...") - saved writing drafts
 //   - selectedDay: int | null (optional, int in 1..60 or null) - currently selected study day
 //   - updatedAt: int (optional, positive client timestamp in ms, 1..9999999999999) - last sync timestamp
+//   - placement: map (optional, max 10 keys, strict sub-schema) - adaptive placement test & remediation state
+//       * currentTier: int (optional, 1..6; 6 = all 5 tiers completed)
+//       * inProgress: map (optional, max 30 keys, e.g. "0": 2) - active tier partial answers
+//       * history: list (optional, max 30 items, array of completed test record maps)
+//       * weakSkills: map (optional, max 30 keys, skillTag -> int miss count)
+//       * remediationDone: map (optional, max 400 keys, e.g. "d1-rem-0": true)
 //
 // ===============================================================
 
@@ -119,6 +125,35 @@ service cloud.firestore {
               data.updatedAt <= 9999999999999);
     }
 
+    function isValidPlacementMap(p) {
+      return isValidMapWithMaxSize(p, 10) &&
+             p.keys().hasOnly([
+               'currentTier',
+               'inProgress',
+               'history',
+               'weakSkills',
+               'remediationDone'
+             ]) &&
+             (!('currentTier' in p) ||
+              (p.currentTier is int &&
+               p.currentTier >= 1 &&
+               p.currentTier <= 6)) &&
+             (!('inProgress' in p) ||
+              isValidMapWithMaxSize(p.inProgress, 30)) &&
+             (!('history' in p) ||
+              (isValidListWithMaxSize(p.history, 30) &&
+               (p.history.size() == 0 || p.history[0] is map))) &&
+             (!('weakSkills' in p) ||
+              isValidMapWithMaxSize(p.weakSkills, 30)) &&
+             (!('remediationDone' in p) ||
+              isValidMapWithMaxSize(p.remediationDone, 400));
+    }
+
+    function isValidPlacement(data) {
+      return !('placement' in data) ||
+             isValidPlacementMap(data.placement);
+    }
+
     // Master validator for userProgress/{uid} documents.
     // Supports partial setDoc(..., { merge: true }) payloads cleanly
     // because request.resource.data represents the merged post-write document.
@@ -132,7 +167,8 @@ service cloud.firestore {
                'mockLogs',
                'writingDrafts',
                'selectedDay',
-               'updatedAt'
+               'updatedAt',
+               'placement'
              ]) &&
              isValidTheme(data) &&
              isValidCompletedTasks(data) &&
@@ -141,7 +177,8 @@ service cloud.firestore {
              isValidMockLogs(data) &&
              isValidWritingDrafts(data) &&
              isValidSelectedDay(data) &&
-             isValidUpdatedAt(data);
+             isValidUpdatedAt(data) &&
+             isValidPlacement(data);
     }
 
     // ===============================================================

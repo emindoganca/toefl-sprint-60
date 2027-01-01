@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -124,6 +124,8 @@
         <div class="callout-note">
           <strong>2026 Sınav Notu:</strong> TOEFL iBT artık ~90 dakika, Reading ve Listening iki aşamalı adaptif, puanlama ise <strong>1.0–6.0 Band</strong> (+ 0–120 karşılığı) üzerinden yapılıyor. Hedefin olan <strong>110 puan = Band 5.5</strong>. Reading ve Listening'in <strong>1. Modülünde</strong> yüksek doğruluk kritik.
         </div>
+
+        <div id="dashboard-placement-box"></div>
 
         <div class="grid-2">
           <!-- Today's Focus -->
@@ -262,17 +264,44 @@
             <p class="muted">Beş temel 2026 soru tipini dikkat dağılmadan, gerçek süreyle çalış.</p>
           </div>
           <div class="filter-bar" id="drill-tabs">
-            <button class="chip active" data-drill="listening">1. Listening Testi (Sesli • 38)</button>
-            <button class="chip" data-drill="complete-words">2. Complete the Words</button>
-            <button class="chip" data-drill="build-sentence">3. Build a Sentence</button>
-            <button class="chip" data-drill="listen-repeat">4. Listen & Repeat</button>
-            <button class="chip" data-drill="interview">5. Interview (45 sn)</button>
-            <button class="chip" data-drill="writing-lab">6. Writing Lab</button>
+            <button class="chip active" data-drill="placement">Seviye Testi (1–5)</button>
+            <button class="chip" data-drill="listening">Listening Testi (Sesli • 38)</button>
+            <button class="chip" data-drill="complete-words">Complete the Words</button>
+            <button class="chip" data-drill="build-sentence">Build a Sentence</button>
+            <button class="chip" data-drill="listen-repeat">Listen & Repeat</button>
+            <button class="chip" data-drill="interview">Interview (45 sn)</button>
+            <button class="chip" data-drill="writing-lab">Writing Lab</button>
+          </div>
+        </div>
+
+        <!-- Drill: Progressive 5-Tier Placement Tests -->
+        <div class="drill-panel active" id="drill-placement">
+          <div class="stack-lg">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Aşamalı Teşhis & Eksik Analizi</div>
+                  <h2>Seviye Belirleme Testleri</h2>
+                  <p class="muted">Aktif testi tamamlayana kadar aynı test sabit kalır. Bitirdiğinde bir üst zorluk seviyesi açılır, kaydın arşivlenir ve hataların sonraki derslerine otomatik telafi görevi olarak eklenir.</p>
+                </div>
+              </div>
+
+              <div class="pl-stepper" id="pl-tier-stepper"></div>
+              <div class="pl-weak-box hidden" id="pl-weak-summary"></div>
+              <div id="pl-active-stage"></div>
+            </div>
+
+            <div class="card">
+              <div class="eyebrow">Gelişim Arşivi</div>
+              <h2>Önceki Seviye Testi Kayıtlarım</h2>
+              <p class="muted sm" style="margin-bottom:14px">Tamamladığın her test, bölüm puanların ve yaptığın hataların açıklamaları burada kalıcı olarak saklanır.</p>
+              <div id="pl-history-list" class="stack"></div>
+            </div>
           </div>
         </div>
 
         <!-- Drill 0: Real Audio Listening Tests -->
-        <div class="drill-panel active" id="drill-listening">
+        <div class="drill-panel" id="drill-listening">
           <div class="card">
             <div class="card-head">
               <div>
@@ -722,10 +751,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js?v=5"></script>
-  <script src="./listening-data.js?v=5"></script>
-  <script src="./listening.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
-  <script type="module" src="./cloud-sync.js?v=5"></script>
+  <script src="./data.js?v=6"></script>
+  <script src="./listening-data.js?v=6"></script>
+  <script src="./listening.js?v=6"></script>
+  <script src="./placement-data.js?v=6"></script>
+  <script src="./placement.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
+  <script type="module" src="./cloud-sync.js?v=6"></script>
 </body>
 </html>
